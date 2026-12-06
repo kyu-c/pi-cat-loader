@@ -13,6 +13,7 @@ const ColorsSchema = Type.Array(
     Type.Literal("gray"),
     Type.Literal("white"),
     Type.Literal("peach"),
+    Type.Literal("tuxedo"),
     Type.Literal("random"),
   ]),
   {

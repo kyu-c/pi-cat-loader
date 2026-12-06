@@ -10,6 +10,11 @@ describe("cat lineups", () => {
     },
   );
 
+  it("suggests and accepts a tuxedo cat", () => {
+    expect(getArgumentCompletions("color tu")?.map((item) => item.value)).toEqual(["color tuxedo"]);
+    expect(parseColors("tuxedo")).toEqual(["tuxedo"]);
+  });
+
   it("completes the current color without dropping earlier cats", () => {
     expect(getArgumentCompletions("color white black gr")?.map((item) => item.value)).toEqual([
       "color white black gray",
