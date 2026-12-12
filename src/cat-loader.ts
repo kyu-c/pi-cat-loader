@@ -53,6 +53,7 @@ let enabled = true;
 let sizeCells = 4;
 let framesPerSecond = 20;
 let colors: CatLoaderColorOption[] = ["classic"];
+let randomPool: CatLoaderSettings["randomPool"] = "all";
 let confetti = true;
 let previewTimeout: NodeJS.Timeout | undefined;
 let lastTui: TUI | undefined;
@@ -67,6 +68,7 @@ export function configureCatLoader(settings: CatLoaderSettings): void {
   sizeCells = settings.sizeCells;
   framesPerSecond = settings.framesPerSecond;
   colors = [...settings.colors];
+  randomPool = settings.randomPool;
   confetti = settings.confetti;
 }
 
@@ -101,6 +103,14 @@ export function getCatLoaderColors(): CatLoaderColorOption[] {
 
 export function setCatLoaderColors(value: CatLoaderColorOption[]): void {
   colors = [...value];
+}
+
+export function getCatLoaderRandomPool(): CatLoaderSettings["randomPool"] {
+  return randomPool;
+}
+
+export function setCatLoaderRandomPool(value: CatLoaderSettings["randomPool"]): void {
+  randomPool = value;
 }
 
 export function getCatLoaderConfetti(): boolean {
@@ -293,11 +303,9 @@ class AnimatedCatLoader implements Component {
   }
 
   private resolveColors(): CatLoaderColor[] {
+    const pool = randomPool === "all" ? CAT_LOADER_COLORS : randomPool;
     return colors.map((color, index) =>
-      color === "random"
-        ? (this.randomColors[index] ??=
-            CAT_LOADER_COLORS[Math.floor(Math.random() * CAT_LOADER_COLORS.length)])
-        : color,
+      color === "random" ? (this.randomColors[index] ??= pickRandom(pool)) : color,
     );
   }
 

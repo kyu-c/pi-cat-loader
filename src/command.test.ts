@@ -34,6 +34,19 @@ describe("cat lineups", () => {
   });
 });
 
+describe("random pool completions", () => {
+  it("offers all only by itself and excludes selected colors and aliases", () => {
+    expect(getArgumentCompletions("random-pool a")?.map((item) => item.value)).toEqual([
+      "random-pool all",
+    ]);
+    expect(
+      getArgumentCompletions("random-pool grey white black peach classic ")?.map(
+        (item) => item.value,
+      ),
+    ).toEqual(["random-pool grey white black peach classic tuxedo"]);
+  });
+});
+
 describe("confetti completions", () => {
   it("completes on and off", () => {
     expect(getArgumentCompletions("confetti ")?.map((item) => item.value)).toEqual([

@@ -37,6 +37,7 @@ pi install npm:@kyuc/pi-cat-loader
 /cat-loader size <value>          Set each cat's width (small, medium, large, or 1-20)
 /cat-loader speed <value>         Set frame rate (slow, normal, fast, or 1-60 FPS)
 /cat-loader color <colors...>     Set 1–5 ordered colors (classic, black, gray/grey, white, peach, tuxedo, random)
+/cat-loader random-pool [pool]    Show the pool, set colors, or use all to restore every color
 /cat-loader confetti <on|off>     Toggle confetti when 3+ random cats match
 /cat-loader help                  Show help
 ```
@@ -56,6 +57,16 @@ Each `random` slot independently picks from the available colors with equal odds
 
 When every slot is `random` and 3 or more visible cats land on the same color, confetti pops over the cats once at the start of the run (kitty only). Turn it off with `/cat-loader confetti off`.
 
+## Random pool
+
+```text
+/cat-loader random-pool black white tuxedo
+/cat-loader random-pool
+/cat-loader random-pool all
+```
+
+Set one or more distinct colors for `random` slots without changing the lineup. Fixed cats are unaffected. A single color makes every random pick match. Omit arguments to see the current pool. The default, `all`, includes future colors.
+
 ## Configuration
 
 Settings are saved under pi's `catLoader` config key. You can change these through `/cat-loader` commands, or edit pi settings directly:
@@ -67,11 +78,14 @@ Settings are saved under pi's `catLoader` config key. You can change these throu
     "sizeCells": 4,
     "framesPerSecond": 20,
     "colors": ["white", "black", "gray"],
+    "randomPool": "all",
     "confetti": true
   }
 }
 ```
 
 `sizeCells` must be `1-20` per cat. `framesPerSecond` must be `1-60`. `colors` must contain 1–5 entries: `classic`, `black`, `gray`, `white`, `peach`, `tuxedo`, or `random`. `grey` is accepted and saved as `gray`. Default: one `classic` cat. Invalid lineups fall back to this default. `confetti` defaults to `true`.
+
+`randomPool` accepts `"all"` or a nonempty array of distinct colors (e.g. `["black", "tuxedo"]`). Invalid pools, including duplicate colors or `random`, fall back to `"all"`.
 
 Legacy `"color": "black"` settings load as `"colors": ["black"]`. Within one settings file, `colors` takes precedence over `color`. Project settings override global settings, including legacy colors. Commands save the new `colors` format globally.
