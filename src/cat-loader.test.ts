@@ -19,6 +19,7 @@ import {
   previewCatLoader,
   setCatLoaderColors,
   setCatLoaderConfetti,
+  setCatLoaderMatchChance,
   setCatLoaderRandomPool,
   showCatLoader,
 } from "./cat-loader.ts";
@@ -59,6 +60,7 @@ describe("cat lineup rendering", () => {
       framesPerSecond: 20,
       colors: ["white", "black", "gray", "white", "peach"],
       randomPool: "all",
+      matchChance: "auto",
       confetti: true,
     });
   });
@@ -135,6 +137,53 @@ describe("cat lineup rendering", () => {
     expect(line).toContain(
       encodeITerm2(CAT_LOADER_FRAMES_BY_COLOR.black[0], { width: 4, height: "auto" }),
     );
+  });
+
+  it("uses the exact chance until a mismatch, then rolls uniformly", () => {
+    setCapabilities({ images: "iterm2", trueColor: true, hyperlinks: true });
+    setCatLoaderColors(["random"]);
+    setCatLoaderRandomPool(["white", "black", "peach"]);
+    setCatLoaderMatchChance(30);
+    const random = vi.spyOn(Math, "random").mockReturnValue(0.4);
+    showCatLoader(ctx);
+
+    // Queue the later picks only after construction consumes randomness for IDs and the first cat.
+    random.mockReturnValueOnce(0.29).mockReturnValueOnce(0.3).mockReturnValueOnce(0.55);
+    setCatLoaderColors(["random", "random", "random", "random"]);
+    const line = widget!.render(21)[1];
+
+    const black = encodeITerm2(CAT_LOADER_FRAMES_BY_COLOR.black[0], { width: 4, height: "auto" });
+    const peach = encodeITerm2(CAT_LOADER_FRAMES_BY_COLOR.peach[0], { width: 4, height: "auto" });
+    expect(line).toContain(`\x1b[5C${black}`);
+    expect(line).toContain(`\x1b[10C${peach}`);
+    expect(line).toContain(`\x1b[15C${black}`);
+  });
+
+  it("ignores match chance for mixed lineups", () => {
+    setCapabilities({ images: "iterm2", trueColor: true, hyperlinks: true });
+    setCatLoaderColors(["random", "random", "peach"]);
+    setCatLoaderRandomPool(["black", "white"]);
+    setCatLoaderMatchChance(0);
+    vi.spyOn(Math, "random").mockReturnValue(0.99);
+
+    showCatLoader(ctx);
+    const line = widget!.render(16)[1];
+
+    const white = encodeITerm2(CAT_LOADER_FRAMES_BY_COLOR.white[0], { width: 4, height: "auto" });
+    expect(line).toContain(`\x1b[5C${white}`);
+  });
+
+  it("always matches a single-color pool even at zero percent", () => {
+    setCapabilities({ images: "iterm2", trueColor: true, hyperlinks: true });
+    setCatLoaderColors(["random", "random"]);
+    setCatLoaderRandomPool(["black"]);
+    setCatLoaderMatchChance(0);
+
+    showCatLoader(ctx);
+    const line = widget!.render(11)[1];
+
+    const black = encodeITerm2(CAT_LOADER_FRAMES_BY_COLOR.black[0], { width: 4, height: "auto" });
+    expect(line.split(black)).toHaveLength(3);
   });
 
   it("pops pixel confetti above matching random cats", () => {

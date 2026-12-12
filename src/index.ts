@@ -7,6 +7,7 @@ import {
   getCatLoaderConfetti,
   getCatLoaderEnabled,
   getCatLoaderFramesPerSecond,
+  getCatLoaderMatchChance,
   getCatLoaderRandomPool,
   getCatLoaderSize,
   hideCatLoader,
@@ -17,6 +18,7 @@ import {
   setCatLoaderColors,
   setCatLoaderConfetti,
   setCatLoaderFramesPerSecond,
+  setCatLoaderMatchChance,
   setCatLoaderRandomPool,
   setCatLoaderSize,
   showCatLoader,
@@ -30,6 +32,7 @@ import {
   MIN_FRAMES_PER_SECOND,
   MIN_SIZE_CELLS,
   parseColors,
+  parseMatchChance,
   parseSize,
   parseSpeed,
 } from "./command.ts";
@@ -42,6 +45,7 @@ function getCurrentSettings() {
     framesPerSecond: getCatLoaderFramesPerSecond(),
     colors: getCatLoaderColors(),
     randomPool: getCatLoaderRandomPool(),
+    matchChance: getCatLoaderMatchChance(),
     confetti: getCatLoaderConfetti(),
   };
 }
@@ -161,6 +165,23 @@ export default function (pi: ExtensionAPI) {
 
         const pool = getCatLoaderRandomPool();
         ctx.ui.notify(`Random pool: ${pool === "all" ? "all" : pool.join(" ")}`, "info");
+        return;
+      }
+
+      if (command === "match-chance") {
+        if (values.length > 0) {
+          const chance = parseMatchChance(value);
+          if (values.length !== 1 || chance === undefined) {
+            ctx.ui.notify("Match chance must be auto or an integer from 0 to 100", "error");
+            return;
+          }
+
+          setCatLoaderMatchChance(chance);
+          await saveSettings(ctx.cwd, getCurrentSettings());
+        }
+
+        const chance = getCatLoaderMatchChance();
+        ctx.ui.notify(`Match chance: ${chance === "auto" ? "auto" : `${chance}%`}`, "info");
         return;
       }
 

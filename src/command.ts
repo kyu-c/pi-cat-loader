@@ -48,6 +48,11 @@ const COMMAND_ACTIONS: AutocompleteItem[] = [
   { value: "speed", label: "speed", description: "Set cat loader frame rate" },
   { value: "color", label: "color", description: "Set ordered lineup of 1–5 cat colors" },
   { value: "random-pool", label: "random-pool", description: "Show or set colors for random cats" },
+  {
+    value: "match-chance",
+    label: "match-chance",
+    description: "Show or set the chance of continuing a random match (0–100 or auto)",
+  },
   { value: "confetti", label: "confetti", description: "Toggle matching random cat confetti" },
   { value: "preview", label: "preview", description: "Show cat loader for 5 seconds" },
   { value: "clear", label: "clear", description: "Clear terminal images" },
@@ -55,10 +60,10 @@ const COMMAND_ACTIONS: AutocompleteItem[] = [
 ];
 
 export const COMMAND_DESCRIPTION =
-  "Toggle PNG-frame cat loader animation. Args: on, off, preview, clear, size, speed, color, random-pool, confetti, help.";
+  "Toggle PNG-frame cat loader animation. Args: on, off, preview, clear, size, speed, color, random-pool, match-chance, confetti, help.";
 
 export const COMMAND_USAGE = [
-  "Usage: /cat-loader [on|off|preview|clear|size <cells|small|medium|large>|speed <fps|slow|normal|fast>|color <color> [color ...]|random-pool [all|colors...]|confetti <on|off>]",
+  "Usage: /cat-loader [on|off|preview|clear|size <cells|small|medium|large>|speed <fps|slow|normal|fast>|color <color> [color ...]|random-pool [all|colors...]|match-chance [0-100|auto]|confetti <on|off>]",
   "on       Enable cat loader",
   "off      Disable cat loader",
   "preview  Show cat loader for 5 seconds",
@@ -67,6 +72,7 @@ export const COMMAND_USAGE = [
   "speed    Set frame rate in FPS (1-60) or alias (slow, normal, fast)",
   "color    Set 1–5 ordered cat colors (classic, black, gray/grey, white, peach, tuxedo, random); repeats allowed",
   "random-pool  Show the pool, set distinct colors, or use all to restore all colors",
+  "match-chance Show or set the chance each random cat continues a match (0–100% or auto)",
   "confetti Pop confetti when 3+ random cats all match (on, off)",
 ].join("\n");
 
@@ -89,6 +95,12 @@ export function getArgumentCompletions(prefix: string): AutocompleteItem[] | nul
         speed.description?.startsWith(speedPrefix),
     );
     return completions.length > 0 ? completions : null;
+  }
+  if (normalizedPrefix.startsWith("match-chance ")) {
+    const prefix = normalizedPrefix.slice("match-chance ".length).trimStart();
+    return "auto".startsWith(prefix)
+      ? [{ value: "match-chance auto", label: "auto", description: "Use natural pool odds" }]
+      : null;
   }
   if (normalizedPrefix.startsWith("confetti ")) {
     const confettiPrefix = normalizedPrefix.slice("confetti ".length).trimStart();
@@ -124,6 +136,13 @@ export function getArgumentCompletions(prefix: string): AutocompleteItem[] | nul
   }
   const completions = COMMAND_ACTIONS.filter((action) => action.value.startsWith(normalizedPrefix));
   return completions.length > 0 ? completions : null;
+}
+
+export function parseMatchChance(value: string): number | "auto" | undefined {
+  if (value === "auto") return value;
+  if (!/^\d+$/.test(value)) return undefined;
+  const chance = Number(value);
+  return chance <= 100 ? chance : undefined;
 }
 
 export function parseSize(value: string): number | undefined {

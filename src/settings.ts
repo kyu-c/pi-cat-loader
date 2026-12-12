@@ -13,6 +13,11 @@ const RandomPoolSchema = Type.Union(
   { default: "all" },
 );
 
+const MatchChanceSchema = Type.Union(
+  [Type.Literal("auto"), Type.Integer({ minimum: 0, maximum: 100 })],
+  { default: "auto" },
+);
+
 const ColorsSchema = Type.Array(Type.Union([ColorSchema, Type.Literal("random")]), {
   default: ["classic"],
   minItems: 1,
@@ -40,6 +45,7 @@ export const CatLoaderSettingsSchema = Type.Object(
     }),
     colors: ColorsSchema,
     randomPool: RandomPoolSchema,
+    matchChance: MatchChanceSchema,
     confetti: Type.Boolean({
       default: true,
       description: "Pop confetti when 3 or more random cats all match.",
@@ -86,6 +92,9 @@ function normalizeSettings(value: unknown): Record<string, unknown> {
   }
   if ("randomPool" in settings) {
     settings.randomPool = parseRandomPool(settings.randomPool) ?? "all";
+  }
+  if ("matchChance" in settings && !Value.Check(MatchChanceSchema, settings.matchChance)) {
+    settings.matchChance = "auto";
   }
   return settings;
 }

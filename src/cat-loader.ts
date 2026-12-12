@@ -54,6 +54,7 @@ let sizeCells = 4;
 let framesPerSecond = 20;
 let colors: CatLoaderColorOption[] = ["classic"];
 let randomPool: CatLoaderSettings["randomPool"] = "all";
+let matchChance: CatLoaderSettings["matchChance"] = "auto";
 let confetti = true;
 let previewTimeout: NodeJS.Timeout | undefined;
 let lastTui: TUI | undefined;
@@ -69,6 +70,7 @@ export function configureCatLoader(settings: CatLoaderSettings): void {
   framesPerSecond = settings.framesPerSecond;
   colors = [...settings.colors];
   randomPool = settings.randomPool;
+  matchChance = settings.matchChance;
   confetti = settings.confetti;
 }
 
@@ -111,6 +113,14 @@ export function getCatLoaderRandomPool(): CatLoaderSettings["randomPool"] {
 
 export function setCatLoaderRandomPool(value: CatLoaderSettings["randomPool"]): void {
   randomPool = value;
+}
+
+export function getCatLoaderMatchChance(): CatLoaderSettings["matchChance"] {
+  return matchChance;
+}
+
+export function setCatLoaderMatchChance(value: CatLoaderSettings["matchChance"]): void {
+  matchChance = value;
 }
 
 export function getCatLoaderConfetti(): boolean {
@@ -263,6 +273,25 @@ class ConfettiPopper {
   }
 }
 
+function pickRandomCat(
+  pool: readonly CatLoaderColor[],
+  previous: CatLoaderColor[],
+): CatLoaderColor {
+  const first = previous[0];
+  if (
+    !first ||
+    matchChance === "auto" ||
+    pool.length === 1 ||
+    !colors.every((color) => color === "random") ||
+    !previous.every((color) => color === first)
+  ) {
+    return pickRandom(pool);
+  }
+
+  if (Math.random() < matchChance / 100) return first;
+  return pickRandom(pool.filter((color) => color !== first));
+}
+
 function isRandomJackpot(resolvedColors: CatLoaderColor[], count: number): boolean {
   return (
     confetti &&
@@ -305,7 +334,9 @@ class AnimatedCatLoader implements Component {
   private resolveColors(): CatLoaderColor[] {
     const pool = randomPool === "all" ? CAT_LOADER_COLORS : randomPool;
     return colors.map((color, index) =>
-      color === "random" ? (this.randomColors[index] ??= pickRandom(pool)) : color,
+      color === "random"
+        ? (this.randomColors[index] ??= pickRandomCat(pool, this.randomColors))
+        : color,
     );
   }
 

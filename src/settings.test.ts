@@ -38,6 +38,7 @@ describe("settings", () => {
       framesPerSecond: 20,
       colors: ["classic"],
       randomPool: "all",
+      matchChance: "auto",
       confetti: true,
     });
   });
@@ -111,6 +112,16 @@ describe("settings", () => {
     );
 
     expect((await loadSettings(cwd)).randomPool).toBe("all");
+  });
+
+  it("falls back to auto instead of clamping an invalid saved match chance", async () => {
+    await mkdir(join(cwd, ".pi"), { recursive: true });
+    await writeFile(
+      join(cwd, ".pi", "settings.json"),
+      JSON.stringify({ catLoader: { matchChance: 101 } }),
+    );
+
+    expect((await loadSettings(cwd)).matchChance).toBe("auto");
   });
 
   it("falls back to classic for removed legacy yellow color", async () => {

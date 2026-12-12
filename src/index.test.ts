@@ -102,6 +102,33 @@ describe("cat-loader command", () => {
     },
   );
 
+  it("sets, shows and resets the match chance", async () => {
+    await command.handler("match-chance 0", ctx);
+
+    expect((await savedSettings()).matchChance).toBe(0);
+
+    notify.mockClear();
+    await command.handler("match-chance", ctx);
+
+    expect(notify).toHaveBeenCalledWith("Match chance: 0%", "info");
+
+    await command.handler("match-chance auto", ctx);
+
+    expect((await savedSettings()).matchChance).toBe("auto");
+  });
+
+  it.each(["101", "10.5", "30 40"])(
+    "rejects match chance %j without changing the saved percentage",
+    async (value) => {
+      await command.handler("match-chance 100", ctx);
+
+      await command.handler(`match-chance ${value}`, ctx);
+
+      expect(notify).toHaveBeenLastCalledWith(expect.any(String), "error");
+      expect((await savedSettings()).matchChance).toBe(100);
+    },
+  );
+
   it("toggles and persists confetti, rejecting invalid values", async () => {
     await command.handler("confetti off", ctx);
     expect(getCatLoaderConfetti()).toBe(false);
