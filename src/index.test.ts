@@ -71,6 +71,37 @@ describe("cat-loader command", () => {
     expect(getCatLoaderColors()).toEqual(["white", "black"]);
   });
 
+  it("sets, shows and resets the pool independently of the lineup", async () => {
+    await command.handler("color white random", ctx);
+    await command.handler("random-pool black grey", ctx);
+
+    expect(await savedSettings()).toMatchObject({
+      colors: ["white", "random"],
+      randomPool: ["black", "gray"],
+    });
+
+    notify.mockClear();
+    await command.handler("random-pool", ctx);
+
+    expect(notify).toHaveBeenCalledWith("Random pool: black gray", "info");
+
+    await command.handler("random-pool all", ctx);
+
+    expect((await savedSettings()).randomPool).toBe("all");
+  });
+
+  it.each(["white random", "all black"])(
+    "rejects pool %j without replacing a single-color pool",
+    async (pool) => {
+      await command.handler("random-pool tuxedo", ctx);
+
+      await command.handler(`random-pool ${pool}`, ctx);
+
+      expect(notify).toHaveBeenLastCalledWith(expect.any(String), "error");
+      expect((await savedSettings()).randomPool).toEqual(["tuxedo"]);
+    },
+  );
+
   it("toggles and persists confetti, rejecting invalid values", async () => {
     await command.handler("confetti off", ctx);
     expect(getCatLoaderConfetti()).toBe(false);

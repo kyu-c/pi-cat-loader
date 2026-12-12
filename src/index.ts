@@ -7,6 +7,7 @@ import {
   getCatLoaderConfetti,
   getCatLoaderEnabled,
   getCatLoaderFramesPerSecond,
+  getCatLoaderRandomPool,
   getCatLoaderSize,
   hideCatLoader,
   isTmux,
@@ -16,6 +17,7 @@ import {
   setCatLoaderColors,
   setCatLoaderConfetti,
   setCatLoaderFramesPerSecond,
+  setCatLoaderRandomPool,
   setCatLoaderSize,
   showCatLoader,
 } from "./cat-loader.ts";
@@ -31,7 +33,7 @@ import {
   parseSize,
   parseSpeed,
 } from "./command.ts";
-import { loadSettings, saveSettings } from "./settings.ts";
+import { loadSettings, parseRandomPool, saveSettings } from "./settings.ts";
 
 function getCurrentSettings() {
   return {
@@ -39,6 +41,7 @@ function getCurrentSettings() {
     sizeCells: getCatLoaderSize(),
     framesPerSecond: getCatLoaderFramesPerSecond(),
     colors: getCatLoaderColors(),
+    randomPool: getCatLoaderRandomPool(),
     confetti: getCatLoaderConfetti(),
   };
 }
@@ -141,6 +144,23 @@ export default function (pi: ExtensionAPI) {
         }
         previewCatLoader(ctx);
         ctx.ui.notify(`Cat loader lineup set to ${getCatLoaderColors().join(" ")}`, "info");
+        return;
+      }
+
+      if (command === "random-pool") {
+        if (values.length > 0) {
+          const pool = parseRandomPool(values.length === 1 && value === "all" ? "all" : values);
+          if (!pool) {
+            ctx.ui.notify("Choose all or a list of distinct cat colors (no random)", "error");
+            return;
+          }
+
+          setCatLoaderRandomPool(pool);
+          await saveSettings(ctx.cwd, getCurrentSettings());
+        }
+
+        const pool = getCatLoaderRandomPool();
+        ctx.ui.notify(`Random pool: ${pool === "all" ? "all" : pool.join(" ")}`, "info");
         return;
       }
 

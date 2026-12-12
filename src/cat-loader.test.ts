@@ -19,6 +19,7 @@ import {
   previewCatLoader,
   setCatLoaderColors,
   setCatLoaderConfetti,
+  setCatLoaderRandomPool,
   showCatLoader,
 } from "./cat-loader.ts";
 
@@ -57,6 +58,7 @@ describe("cat lineup rendering", () => {
       sizeCells: 4,
       framesPerSecond: 20,
       colors: ["white", "black", "gray", "white", "peach"],
+      randomPool: "all",
       confetti: true,
     });
   });
@@ -116,6 +118,23 @@ describe("cat lineup rendering", () => {
     ).toBe(true);
     previewCatLoader(ctx);
     expect(widget!.render(6)).not.toEqual(first);
+  });
+
+  it("restricts only random slots to the pool", () => {
+    setCapabilities({ images: "iterm2", trueColor: true, hyperlinks: true });
+    setCatLoaderColors(["white", "random"]);
+    setCatLoaderRandomPool(["black"]);
+    vi.spyOn(Math, "random").mockReturnValue(0.999);
+
+    showCatLoader(ctx);
+    const line = widget!.render(11)[1];
+
+    expect(line).toContain(
+      encodeITerm2(CAT_LOADER_FRAMES_BY_COLOR.white[0], { width: 4, height: "auto" }),
+    );
+    expect(line).toContain(
+      encodeITerm2(CAT_LOADER_FRAMES_BY_COLOR.black[0], { width: 4, height: "auto" }),
+    );
   });
 
   it("pops pixel confetti above matching random cats", () => {

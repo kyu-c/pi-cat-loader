@@ -47,6 +47,7 @@ const COMMAND_ACTIONS: AutocompleteItem[] = [
   { value: "size", label: "size", description: "Set each cat's width in cells" },
   { value: "speed", label: "speed", description: "Set cat loader frame rate" },
   { value: "color", label: "color", description: "Set ordered lineup of 1–5 cat colors" },
+  { value: "random-pool", label: "random-pool", description: "Show or set colors for random cats" },
   { value: "confetti", label: "confetti", description: "Toggle matching random cat confetti" },
   { value: "preview", label: "preview", description: "Show cat loader for 5 seconds" },
   { value: "clear", label: "clear", description: "Clear terminal images" },
@@ -54,10 +55,10 @@ const COMMAND_ACTIONS: AutocompleteItem[] = [
 ];
 
 export const COMMAND_DESCRIPTION =
-  "Toggle PNG-frame cat loader animation. Args: on, off, preview, clear, size, speed, color, confetti, help.";
+  "Toggle PNG-frame cat loader animation. Args: on, off, preview, clear, size, speed, color, random-pool, confetti, help.";
 
 export const COMMAND_USAGE = [
-  "Usage: /cat-loader [on|off|preview|clear|size <cells|small|medium|large>|speed <fps|slow|normal|fast>|color <color> [color ...]|confetti <on|off>]",
+  "Usage: /cat-loader [on|off|preview|clear|size <cells|small|medium|large>|speed <fps|slow|normal|fast>|color <color> [color ...]|random-pool [all|colors...]|confetti <on|off>]",
   "on       Enable cat loader",
   "off      Disable cat loader",
   "preview  Show cat loader for 5 seconds",
@@ -65,6 +66,7 @@ export const COMMAND_USAGE = [
   "size     Set each cat's width in cells (1-20) or alias (small, medium, large)",
   "speed    Set frame rate in FPS (1-60) or alias (slow, normal, fast)",
   "color    Set 1–5 ordered cat colors (classic, black, gray/grey, white, peach, tuxedo, random); repeats allowed",
+  "random-pool  Show the pool, set distinct colors, or use all to restore all colors",
   "confetti Pop confetti when 3+ random cats all match (on, off)",
 ].join("\n");
 
@@ -95,18 +97,28 @@ export function getArgumentCompletions(prefix: string): AutocompleteItem[] | nul
     );
     return completions.length > 0 ? completions : null;
   }
-  if (normalizedPrefix.startsWith("color ")) {
-    const tokens = normalizedPrefix.slice("color ".length).trimStart().split(/\s+/);
+  if (normalizedPrefix.startsWith("color ") || normalizedPrefix.startsWith("random-pool ")) {
+    const [command, ...tokens] = normalizedPrefix.split(/\s+/);
     const colorPrefix = tokens.pop() ?? "";
-    if (tokens.length >= MAX_CATS || tokens.some((token) => parseColor(token) === undefined)) {
-      return null;
+    const selected = tokens.map(parseColor);
+    if (selected.includes(undefined)) return null;
+
+    let choices: string[] = [...CAT_LOADER_COLORS, "grey"];
+    if (command === "random-pool") {
+      if (selected.includes("random") || new Set(selected).size !== selected.length) return null;
+      choices = choices.filter((color) => !selected.includes(parseColor(color)));
+      if (!tokens.length) choices.unshift("all");
+    } else {
+      if (tokens.length >= MAX_CATS) return null;
+      choices.push("random");
     }
-    const completions = [...CAT_LOADER_COLORS, "grey", "random"]
+
+    const completions = choices
       .filter((color) => color.startsWith(colorPrefix))
       .map((color) => ({
-        value: ["color", ...tokens, color].join(" "),
+        value: [command, ...tokens, color].join(" "),
         label: color,
-        description: `Cat ${tokens.length + 1}: ${color}`,
+        description: command === "color" ? `Cat ${tokens.length + 1}: ${color}` : "Random pool",
       }));
     return completions.length > 0 ? completions : null;
   }

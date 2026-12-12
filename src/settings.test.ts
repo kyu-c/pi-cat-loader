@@ -37,6 +37,7 @@ describe("settings", () => {
       sizeCells: 4,
       framesPerSecond: 20,
       colors: ["classic"],
+      randomPool: "all",
       confetti: true,
     });
   });
@@ -102,6 +103,16 @@ describe("settings", () => {
     });
   });
 
+  it("falls back to all colors for an invalid saved pool", async () => {
+    await mkdir(join(cwd, ".pi"), { recursive: true });
+    await writeFile(
+      join(cwd, ".pi", "settings.json"),
+      JSON.stringify({ catLoader: { randomPool: ["gray", "grey"] } }),
+    );
+
+    expect((await loadSettings(cwd)).randomPool).toBe("all");
+  });
+
   it("falls back to classic for removed legacy yellow color", async () => {
     await mkdir(join(cwd, ".pi"), { recursive: true });
     await writeFile(
@@ -116,10 +127,18 @@ describe("settings", () => {
     await writeFile(
       join(cwd, ".pi", "settings.json"),
       JSON.stringify({
-        catLoader: { color: "peach", colors: ["white", "grey", "white"] },
+        catLoader: {
+          color: "peach",
+          colors: ["white", "grey", "white"],
+          randomPool: ["grey", "black"],
+        },
       }),
     );
-    expect((await loadSettings(cwd)).colors).toEqual(["white", "gray", "white"]);
+
+    expect(await loadSettings(cwd)).toMatchObject({
+      colors: ["white", "gray", "white"],
+      randomPool: ["gray", "black"],
+    });
   });
 
   it.each([[], Array(6).fill("black"), ["white", "purple"], ["white", "yellow"]])(

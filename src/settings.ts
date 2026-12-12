@@ -4,25 +4,21 @@ import { CONFIG_DIR_NAME, getAgentDir } from "@earendil-works/pi-coding-agent";
 import { Type, type Static } from "typebox";
 import { Value } from "typebox/value";
 
-import { MAX_CATS } from "./cat-frames.ts";
+import { CAT_LOADER_COLORS, MAX_CATS } from "./cat-frames.ts";
 
-const ColorsSchema = Type.Array(
-  Type.Union([
-    Type.Literal("classic"),
-    Type.Literal("black"),
-    Type.Literal("gray"),
-    Type.Literal("white"),
-    Type.Literal("peach"),
-    Type.Literal("tuxedo"),
-    Type.Literal("random"),
-  ]),
-  {
-    default: ["classic"],
-    minItems: 1,
-    maxItems: MAX_CATS,
-    description: "Ordered cat colors; repeats allowed. Random picks per slot for each loading run.",
-  },
+const ColorSchema = Type.Enum(CAT_LOADER_COLORS);
+
+const RandomPoolSchema = Type.Union(
+  [Type.Literal("all"), Type.Array(ColorSchema, { minItems: 1, uniqueItems: true })],
+  { default: "all" },
 );
+
+const ColorsSchema = Type.Array(Type.Union([ColorSchema, Type.Literal("random")]), {
+  default: ["classic"],
+  minItems: 1,
+  maxItems: MAX_CATS,
+  description: "Ordered cat colors; repeats allowed. Random picks per slot for each loading run.",
+});
 
 export const CatLoaderSettingsSchema = Type.Object(
   {
@@ -43,6 +39,7 @@ export const CatLoaderSettingsSchema = Type.Object(
       description: "Animation frames rendered per second.",
     }),
     colors: ColorsSchema,
+    randomPool: RandomPoolSchema,
     confetti: Type.Boolean({
       default: true,
       description: "Pop confetti when 3 or more random cats all match.",
@@ -68,6 +65,15 @@ function parseSettings(value: unknown): CatLoaderSettings {
   return Value.Parse(CatLoaderSettingsSchema, Value.Repair(CatLoaderSettingsSchema, value));
 }
 
+function normalizeColors(value: unknown): unknown {
+  return Array.isArray(value) ? value.map((color) => (color === "grey" ? "gray" : color)) : value;
+}
+
+export function parseRandomPool(value: unknown): CatLoaderSettings["randomPool"] | undefined {
+  const pool = normalizeColors(value);
+  return Value.Check(RandomPoolSchema, pool) ? pool : undefined;
+}
+
 // Normalize each scope before merging so a legacy project color can override
 // a global lineup. Within one scope, the new colors field takes precedence.
 function normalizeSettings(value: unknown): Record<string, unknown> {
@@ -75,10 +81,11 @@ function normalizeSettings(value: unknown): Record<string, unknown> {
   const { color, ...settings } = value;
   if (!("colors" in settings) && color !== undefined) settings.colors = [color];
   if ("colors" in settings) {
-    const colors = Array.isArray(settings.colors)
-      ? settings.colors.map((color) => (color === "grey" ? "gray" : color))
-      : settings.colors;
+    const colors = normalizeColors(settings.colors);
     settings.colors = Value.Check(ColorsSchema, colors) ? colors : ["classic"];
+  }
+  if ("randomPool" in settings) {
+    settings.randomPool = parseRandomPool(settings.randomPool) ?? "all";
   }
   return settings;
 }
