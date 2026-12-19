@@ -14,7 +14,7 @@ pi install npm:@kyuc/pi-cat-loader
 
 ## Demo
 
-https://github.com/user-attachments/assets/c1bd0e65-c1c3-42d9-b8d6-38fea42289ae
+![Terminal demo of the /cat-loader command showing one rolling cat, a randomized lineup, and confetti](./assets/demo.gif)
 
 ## Compatibility
 
