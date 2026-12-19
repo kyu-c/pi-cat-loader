@@ -340,7 +340,7 @@ class AnimatedCatLoader implements Component {
     );
   }
 
-  render(width: number): string[] {
+  render(width: number): readonly string[] {
     const resolvedColors = this.resolveColors();
     // Keep one cell at either edge. Only draw whole cats; never shrink or wrap.
     const count = Math.min(colors.length, Math.max(0, Math.floor((width - 1) / (sizeCells + 1))));
