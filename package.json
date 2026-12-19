@@ -1,9 +1,15 @@
 {
   "name": "@kyuc/pi-cat-loader",
   "version": "0.6.0",
-  "description": "Animated cat loading indicator for pi.",
+  "description": "A Pi extension that replaces the default loading spinner with animated rolling cats.",
   "keywords": [
-    "pi-package"
+    "cat",
+    "loader",
+    "loading-indicator",
+    "pi",
+    "pi-extension",
+    "pi-package",
+    "spinner"
   ],
   "license": "MIT",
   "repository": {
