@@ -1,12 +1,10 @@
-<p align="center">
-  <img src="https://raw.githubusercontent.com/kyu-c/pi-cat-loader/main/assets/banner.gif" alt="Four cats rolling beside Pi’s Working indicator" width="720">
-</p>
-
 # pi-cat-loader
 
 [![npm version](https://img.shields.io/npm/v/@kyuc/pi-cat-loader)](https://www.npmjs.com/package/@kyuc/pi-cat-loader)
 
 Animated rolling cat loader for [pi](https://pi.dev). Replaces pi's inline spinner with cat animation and adds `/cat-loader` command controls.
+
+![Four cats rolling beside Pi’s Working indicator](./assets/banner.gif)
 
 ## Installation
 
