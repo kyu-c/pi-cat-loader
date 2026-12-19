@@ -1,6 +1,6 @@
 {
   "name": "@kyuc/pi-cat-loader",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "A Pi extension that replaces the default loading spinner with animated rolling cats.",
   "keywords": [
     "cat",
