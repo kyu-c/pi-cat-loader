@@ -4,7 +4,7 @@
 
 Animated rolling cat loader for [pi](https://pi.dev). Replaces pi's inline spinner with cat animation and adds `/cat-loader` command controls.
 
-![Four cats rolling beside Pi’s Working indicator](./assets/banner.gif)
+![Four cats rolling beside Pi’s Working indicator](./assets/preview.gif)
 
 ## Installation
 
