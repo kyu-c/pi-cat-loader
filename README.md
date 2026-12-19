@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./banner.png" alt="pi cat loader" width="720">
+  <img src="./assets/banner.png" alt="pi cat loader" width="720">
 </p>
 
 # pi-cat-loader
