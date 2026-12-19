@@ -1,12 +1,18 @@
-<p align="center">
-  <img src="./banner.png" alt="pi cat loader" width="720">
-</p>
-
 # pi-cat-loader
 
 [![npm version](https://img.shields.io/npm/v/@kyuc/pi-cat-loader)](https://www.npmjs.com/package/@kyuc/pi-cat-loader)
 
 Animated rolling cat loader for [pi](https://pi.dev). Replaces pi's inline spinner with cat animation and adds `/cat-loader` command controls.
+
+![Four cats rolling beside Pi’s Working indicator](./assets/preview.gif)
+
+## Installation
+
+```bash
+pi install npm:@kyuc/pi-cat-loader
+```
+
+## Demo
 
 https://github.com/user-attachments/assets/c1bd0e65-c1c3-42d9-b8d6-38fea42289ae
 
@@ -20,12 +26,6 @@ This extension requires a terminal with inline image support. Known terminals th
 - iTerm2
 
 This extension does not work inside tmux. When tmux is detected, the cat loader is automatically disabled and pi falls back to its regular spinner.
-
-## Installation
-
-```bash
-pi install npm:@kyuc/pi-cat-loader
-```
 
 ## Commands
 
